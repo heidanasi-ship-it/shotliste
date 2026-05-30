@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shot List">
+<title>One Last Date Before Forever</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1c1c1c;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --text2: #888880;
+    --text3: #555550;
+    --accent: #c9a96e;
+    --accent-dim: rgba(201,169,110,0.12);
+    --done-bg: #111111;
+    --done-text: #444440;
+    --green: #4a7c5a;
+    --green-bg: rgba(74,124,90,0.15);
+    --blue: #3d6b8a;
+    --blue-bg: rgba(61,107,138,0.15);
+    --amber: #8a6a2a;
+    --amber-bg: rgba(138,106,42,0.15);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, 'Helvetica Neue', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  .sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: env(safe-area-inset-top, 0px) 20px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .header-inner {
+    padding: 16px 0 14px;
+  }
+
+  .film-title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--text);
+  }
+
+  .film-sub {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 2px;
+    letter-spacing: 0.02em;
+  }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding-bottom: 14px;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .progress-count {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+    min-width: 52px;
+    text-align: left;
+    direction: ltr;
+  }
+
+  .content {
+    padding: 0 16px;
+  }
+
+  .chapter {
+    margin-top: 8px;
+  }
+
+  .chapter-header {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 20px 4px 8px;
+  }
+
+  .shot {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+    margin-bottom: 2px;
+    border: 0.5px solid transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .shot:active {
+    transform: scale(0.98);
+    transition: transform 0.1s;
+  }
+
+  .shot.next {
+    background: var(--surface);
+    border-color: var(--border2);
+  }
+
+  .shot.done {
+    background: transparent;
+    opacity: 0.45;
+  }
+
+  .shot.done .shot-title {
+    text-decoration: line-through;
+    text-decoration-color: var(--text3);
+  }
+
+  .check-wrap {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+  }
+
+  .check-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+
+  .shot.done .check-circle {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .shot.next .check-circle {
+    border-color: var(--accent);
+  }
+
+  .check-svg {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .shot.done .check-svg {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .shot-num {
+    font-size: 10px;
+    color: var(--text3);
+    font-weight: 500;
+    min-width: 20px;
+    flex-shrink: 0;
+    padding-top: 4px;
+    text-align: center;
+    direction: ltr;
+  }
+
+  .shot-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .shot-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .next-badge {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: var(--accent-dim);
+    padding: 2px 7px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .shot-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.35;
+  }
+
+  .shot-desc {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  .tags {
+    display: flex;
+    gap: 5px;
+    margin-top: 5px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .tag-key { background: var(--green-bg); color: #7bc492; }
+  .tag-slow { background: var(--blue-bg); color: #7ab0cc; }
+  .tag-drone { background: var(--amber-bg); color: #c4a05a; }
+
+  .footer {
+    padding: 28px 16px 20px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 13px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    border: 0.5px solid var(--border2);
+    background: var(--surface);
+    color: var(--text2);
+    cursor: pointer;
+    transition: background 0.15s;
+    font-family: inherit;
+    -webkit-user-select: none;
+  }
+
+  .btn:active { background: var(--surface2); }
+
+  .btn-reset {
+    background: transparent;
+    color: var(--text3);
+    border-color: var(--border);
+  }
+
+  .completion {
+    display: none;
+    text-align: center;
+    padding: 32px 20px;
+  }
+
+  .completion.show { display: block; }
+
+  .completion-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+  }
+
+  .completion-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .completion-sub {
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  .divider {
+    height: 0.5px;
+    background: var(--border);
+    margin: 0 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="sticky-header">
+  <div class="header-inner">
+    <div class="film-title">One Last Date Before Forever</div>
+    <div class="film-sub">Schloss Laxenburg — Shot List</div>
+    <div class="progress-row">
+      <div class="progress-bar">
+        <div class="progress-fill" id="pbar" style="width:0%"></div>
+      </div>
+      <div class="progress-count" id="pcount">0 / 50</div>
+    </div>
+  </div>
+</div>
+
+<div class="content" id="content"></div>
+
+<div class="completion" id="completion">
+  <div class="completion-icon">🎬</div>
+  <div class="completion-title">همه شات‌ها گرفته شد</div>
+  <div class="completion-sub">Schloss Laxenburg — Done</div>
+</div>
+
+<div class="footer">
+  <button class="btn btn-reset" onclick="resetAll()">ریست همه</button>
+</div>
+
+<script>
+const chapters = [
+  {
+    title: "فصل اول — ورود",
+    shots: [
+      { n:1,  title:"Drone Overview",          desc:"کل پارک و قصر از بالا",             tags:["drone"] },
+      { n:2,  title:"کلوزآپ کفش‌ها",           desc:"هر دو در جهت مخالف — کات سریع",    tags:[] },
+      { n:3,  title:"داماد از قاب رد می‌شود",  desc:"عروس خارج فوکوس در بک‌گراند",     tags:[] },
+      { n:4,  title:"عروس از کنار دوربین",     desc:"Motion Blur",                       tags:[] },
+      { n:5,  title:"رد شدن از کنار هم",       desc:"بدون نگاه کردن به هم",             tags:[] },
+      { n:6,  title:"داماد برمی‌گردد",         desc:"",                                  tags:["key"] },
+      { n:7,  title:"عروس برمی‌گردد",          desc:"",                                  tags:["key"] },
+      { n:8,  title:"لبخند",                   desc:"",                                  tags:[] },
+      { n:9,  title:"دویدن به سمت هم",         desc:"اسلوموشن",                          tags:["slow"] },
+      { n:10, title:"برخورد دست‌ها",           desc:"نه آغوش — فقط دست‌ها",            tags:["key"] },
+    ]
+  },
+  {
+    title: "فصل دوم — مسیر جنگلی",
+    shots: [
+      { n:11, title:"پشت سرشان",               desc:"وارد مسیر جنگلی",                  tags:[] },
+      { n:12, title:"چیزی در گوش",             desc:"داماد در گوش عروس می‌گوید",        tags:[] },
+      { n:13, title:"خنده واقعی",              desc:"",                                  tags:["key"] },
+      { n:14, title:"کلوزآپ خنده",             desc:"",                                  tags:[] },
+      { n:15, title:"داماد از قاب خارج",       desc:"عروس دنبالش می‌رود",               tags:[] },
+      { n:16, title:"Running Shot",            desc:"از پشت",                            tags:[] },
+      { n:17, title:"عروس جلو می‌زند",         desc:"",                                  tags:[] },
+      { n:18, title:"داماد دنبال او می‌دود",   desc:"",                                  tags:[] },
+      { n:19, title:"گرفتن دست",              desc:"",                                  tags:["key"] },
+      { n:20, title:"Whip Pan",               desc:"Transition Point",                  tags:[] },
+    ]
+  },
+  {
+    title: "فصل سوم — کنار آب",
+    shots: [
+      { n:21, title:"Wide Shot",              desc:"سکوت",                              tags:[] },
+      { n:22, title:"نشستن روی لبه آب",       desc:"",                                  tags:[] },
+      { n:23, title:"پاها روی آب",            desc:"",                                  tags:[] },
+      { n:24, title:"کلوزآپ انعکاس",          desc:"",                                  tags:[] },
+      { n:25, title:"عروس آب می‌پاشد",        desc:"",                                  tags:["key"] },
+      { n:26, title:"خنده",                   desc:"",                                  tags:[] },
+      { n:27, title:"داماد جواب می‌دهد",      desc:"",                                  tags:[] },
+      { n:28, title:"هر دو می‌خندند",         desc:"",                                  tags:[] },
+      { n:29, title:"کلوزآپ دست‌ها",          desc:"",                                  tags:[] },
+      { n:30, title:"Orbit Slow",             desc:"360 دور آنها",                      tags:["slow"] },
+    ]
+  },
+  {
+    title: "فصل چهارم — قصر",
+    shots: [
+      { n:31, title:"راه رفتن کنار دیوار",    desc:"",                                  tags:[] },
+      { n:32, title:"سایه‌ها روی زمین",        desc:"",                                  tags:[] },
+      { n:33, title:"کلوزآپ لباس",            desc:"",                                  tags:[] },
+      { n:34, title:"کلوزآپ موها",            desc:"",                                  tags:[] },
+      { n:35, title:"داماد عروس را می‌چرخاند",desc:"",                                  tags:["key"] },
+      { n:36, title:"اسلوموشن لباس",          desc:"",                                  tags:["slow"] },
+      { n:37, title:"عروس به دوربین نگاه",    desc:"Eye contact مستقیم",               tags:["key"] },
+      { n:38, title:"داماد به دوربین نگاه",   desc:"Eye contact مستقیم",               tags:["key"] },
+      { n:39, title:"هر دو از دوربین عبور",   desc:"",                                  tags:[] },
+      { n:40, title:"Whip Pan Transition",    desc:"",                                  tags:[] },
+    ]
+  },
+  {
+    title: "فصل پنجم — Golden Hour",
+    shots: [
+      { n:41, title:"Silhouette",             desc:"نور از پشت",                        tags:["key"] },
+      { n:42, title:"پیشانی به پیشانی",        desc:"فقط ۲ ثانیه",                      tags:["key"] },
+      { n:43, title:"دست روی صورت",           desc:"",                                  tags:[] },
+      { n:44, title:"چشم‌ها بسته",            desc:"",                                  tags:[] },
+      { n:45, title:"کلوزآپ انگشتر",          desc:"",                                  tags:[] },
+      { n:46, title:"آغوش",                   desc:"",                                  tags:["key"] },
+      { n:47, title:"360 Orbit",              desc:"دوربین دورشان می‌چرخد",             tags:["slow"] },
+      { n:48, title:"Drone بالا می‌رود",       desc:"",                                  tags:["drone"] },
+      { n:49, title:"آنها کوچک‌تر می‌شوند",   desc:"",                                  tags:["drone"] },
+      { n:50, title:"Fade Out",               desc:"پایان",                             tags:[] },
+    ]
+  }
+];
+
+const STORAGE_KEY = 'wedding_shots_v1';
+let done = new Set();
+
+function load() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) done = new Set(JSON.parse(saved));
+  } catch(e) {}
+}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...done])); } catch(e) {}
+}
+
+function toggle(n) {
+  if (done.has(n)) done.delete(n);
+  else done.add(n);
+  save();
+  render();
+}
+
+function resetAll() {
+  if (confirm('همه شات‌ها ریست بشن؟')) {
+    done.clear();
+    save();
+    render();
+  }
+}
+
+function tagHtml(tags) {
+  if (!tags.length) return '';
+  return '<div class="tags">' + tags.map(t => {
+    if (t === 'key') return '<span class="tag tag-key">Key Shot</span>';
+    if (t === 'slow') return '<span class="tag tag-slow">Slow Motion</span>';
+    if (t === 'drone') return '<span class="tag tag-drone">Drone</span>';
+    return '';
+  }).join('') + '</div>';
+}
+
+function render() {
+  const total = 50;
+  const count = done.size;
+  const pct = Math.round(count / total * 100);
+
+  document.getElementById('pbar').style.width = pct + '%';
+  document.getElementById('pcount').textContent = count + ' / ' + total;
+
+  const content = document.getElementById('content');
+  const completion = document.getElementById('completion');
+
+  if (count === total) {
+    content.innerHTML = '';
+    completion.classList.add('show');
+    return;
+  }
+  completion.classList.remove('show');
+
+  let nextFound = false;
+  let html = '';
+
+  for (const ch of chapters) {
+    html += '<div class="chapter">';
+    html += '<div class="chapter-header">' + ch.title + '</div>';
+    for (const s of ch.shots) {
+      const isDone = done.has(s.n);
+      const isNext = !isDone && !nextFound;
+      if (isNext) nextFound = true;
+      const cls = isDone ? 'done' : (isNext ? 'next' : '');
+      const badge = isNext ? '<span class="next-badge">بعدی</span>' : '';
+      html += `<div class="shot ${cls}" onclick="toggle(${s.n})">
+        <div class="check-wrap">
+          <div class="check-circle">
+            <svg class="check-svg" width="12" height="9" viewBox="0 0 12 9" fill="none">
+              <path d="M1 4L4.5 7.5L11 1" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="shot-num">${s.n}</div>
+        <div class="shot-body">
+          <div class="shot-top">${badge}<span class="shot-title">${s.title}</span></div>
+          ${s.desc ? '<div class="shot-desc">' + s.desc + '</div>' : ''}
+          ${tagHtml(s.tags)}
+        </div>
+      </div>`;
+    }
+    html += '</div><div class="divider"></div>';
+  }
+
+  content.innerHTML = html;
+
+  const nextEl = content.querySelector('.shot.next');
+  if (nextEl && done.size > 0) {
+    setTimeout(() => nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  }
+}
+
+load();
+render();
+</script>
+</body>
+</html>
